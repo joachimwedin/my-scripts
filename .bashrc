@@ -1,5 +1,6 @@
-export PATH="$PATH:/home/joachim-wedin/repos/my-scripts"
-export PATH="$PATH:/home/joachim-wedin/.local/bin"
+MY_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PATH="$PATH:$MY_SCRIPTS"
+export PATH="$PATH:$HOME/.local/bin"
 
 # Tab completion for `run <subcommand>` -- fetches candidates from `run ls`
 # at completion time (rather than hardcoding them) so a newly registered op
@@ -25,19 +26,34 @@ lsc() {
     fi
 }
 
+# Same prompt as .zshrc: grey timestamp, cyan folder, green [branch].
+# SBX_PROMPT_TAG (set by sbx-kit) adds a yellow [sbx:<host>] tag and a tab title.
 COLOR_DEF='\[\e[0m\]'
-COLOR_TIME='\[\e[32m\]'
-COLOR_DIR='\[\e[96m\]'
-COLOR_GIT='\[\e[95m\]'
-COLOR_DOLLAR='\[\e[0m\]'
+COLOR_USR='\[\e[38;5;243m\]'
+COLOR_DIR='\[\e[36m\]'
+COLOR_GIT='\[\e[32m\]'
+COLOR_TAG='\[\e[1;33m\]'
 
 function parse_git_branch() {
-    git branch 2> /dev/null | sed -n -e 's/^\* \(.*\)/ (\1)/p'
+    git branch 2> /dev/null | sed -n -e 's/^\* \(.*\)/[\1]/p'
 }
 
-PROMPT_COMMAND='\
-PS1_CMD="${COLOR_TIME}[\D{%d/%m/%y} \t] ${COLOR_DIR}\w${COLOR_GIT}$(parse_git_branch)${COLOR_DOLLAR} \\$ ${COLOR_DEF}";\
-PS1=${PS1_CMD}'
+__prompt() {
+    local tag=''
+    if [ -n "$SBX_PROMPT_TAG" ]; then
+        tag="\[\e]0;sbx:\h \w\a\]${COLOR_TAG}[sbx:\h]${COLOR_DEF} "
+    fi
+    PS1="${tag}${COLOR_USR}[\D{%d/%m/%y} \t]${COLOR_DEF} ${COLOR_DIR}\w${COLOR_DEF} ${COLOR_GIT}$(parse_git_branch)${COLOR_DEF} $ "
+}
+PROMPT_COMMAND=__prompt
 
+VAULT_DIR="${VAULT_DIR:-$HOME/agent-vault/vault}"
 alias cdr='cd $REPO_DIR'
-alias cdv='cd $HOME/agent-vault/vault'
+alias cdv='cd "$VAULT_DIR"'
+
+# In a sandbox made by sbx-kit/create.sh, plain `cd` goes to the host's home folder.
+if [ -n "$HOST_HOME" ]; then
+    cd() {
+        if [ $# -eq 0 ]; then builtin cd "$HOST_HOME"; else builtin cd "$@"; fi
+    }
+fi
