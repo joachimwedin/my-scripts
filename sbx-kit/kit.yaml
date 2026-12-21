@@ -91,8 +91,9 @@ capabilities:
                 apt-get install -y -qq bash-completion fzf
                 ln -sf /usr/bin/vim.basic /usr/local/bin/vim
                 ln -sf /usr/bin/vim.basic /usr/local/bin/vi
+                usermod -s /bin/bash agent
               user: "0"
-              description: Install bash-completion and fzf, link vi and vim to the image's vim.basic
+              description: Install bash-completion and fzf, link vi and vim to the image's vim.basic, make bash agent's login shell
             - command: |
                 set -e
                 dir="$HOME/my-scripts"
@@ -116,6 +117,13 @@ capabilities:
                 EOF
               user: agent
               description: Clone my-scripts and load its .bashrc from ~/.bashrc
+            - command: |
+                set -e
+                command -v herdr > /dev/null 2>&1 || curl -fsSL https://herdr.dev/install.sh | sh
+                mkdir -p "$HOME/.config/herdr"
+                [ -f "$HOME/.config/herdr/config.toml" ] || printf '[terminal]\ndefault_shell = "bash"\n' > "$HOME/.config/herdr/config.toml"
+              user: agent
+              description: Install herdr into ~/.local/bin and make its panes start bash
         startup:
             - command: [sh, -c, "git -C \"$HOME/my-scripts\" pull --ff-only -q || true"]
               user: agent

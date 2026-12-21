@@ -50,3 +50,10 @@ PROMPT_COMMAND=__prompt
 VAULT_DIR="${VAULT_DIR:-$HOME/agent-vault/vault}"
 alias cdr='cd $REPO_DIR'
 alias cdv='cd "$VAULT_DIR"'
+
+# In a sandbox made by sbx-kit/create.sh, plain `cd` goes to the host's home folder.
+if [ -n "$HOST_HOME" ]; then
+    cd() {
+        if [ $# -eq 0 ]; then builtin cd "$HOST_HOME"; else builtin cd "$@"; fi
+    }
+fi

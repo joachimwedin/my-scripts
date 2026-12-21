@@ -23,6 +23,8 @@ done
 
 envs=(-e "HOST_HOME=$HOME")
 [ -d "$HOME/.claude-sbx" ] && envs+=(-e "CLAUDE_CONFIG_DIR=$HOME/.claude-sbx")
+[ -d "$HOME/repos" ] && envs+=(-e "REPO_DIR=$HOME/repos")
+[ -d "$HOME/agent-vault/vault" ] && envs+=(-e "VAULT_DIR=$HOME/agent-vault/vault")
 
 sbx create claude --name "$name" --kit "$kit" --kit-arg "ref=$ref" "${envs[@]}" "${paths[@]}" "$@"
 [ -f "$HOME/.gitconfig" ] && sbx cp "$HOME/.gitconfig" "$name:/home/agent/.gitconfig"
