@@ -28,4 +28,4 @@ envs=(-e "HOST_HOME=$HOME")
 
 sbx create claude --name "$name" --kit "$kit" --kit-arg "ref=$ref" "${envs[@]}" "${paths[@]}" "$@"
 [ -f "$HOME/.gitconfig" ] && sbx cp "$HOME/.gitconfig" "$name:/home/agent/.gitconfig"
-exec sbx exec -it "$name" bash
+exec sbx exec -it -w "$HOME" "$name" bash
