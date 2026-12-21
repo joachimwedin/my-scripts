@@ -88,7 +88,7 @@ capabilities:
             - command: |
                 set -e
                 apt-get update -qq
-                apt-get install -y -qq bash-completion fzf
+                apt-get install -y -qq bash-completion fzf socat
                 ln -sf /usr/bin/vim.basic /usr/local/bin/vim
                 ln -sf /usr/bin/vim.basic /usr/local/bin/vi
                 usermod -s /bin/bash agent
@@ -124,8 +124,18 @@ capabilities:
                 [ -f "$HOME/.config/herdr/config.toml" ] || printf '[terminal]\ndefault_shell = "bash"\n' > "$HOME/.config/herdr/config.toml"
               user: agent
               description: Install herdr into ~/.local/bin and make its panes start bash
+            - command: |
+                export PATH="$HOME/.local/bin:$PATH"
+                claude mcp add --transport http -s user schematicx http://localhost:4610/mcp > /dev/null 2>&1 || true
+              user: agent
+              env: [CLAUDE_CONFIG_DIR]
+              description: Register the Schematicx factory MCP server (localhost:4610, via the relay)
         startup:
             - command: [sh, -c, "git -C \"$HOME/my-scripts\" pull --ff-only -q || true"]
               user: agent
               background: true
               description: Pull my-scripts on each start
+            - command: [sh, -c, "ss -ltn | grep -q ':4610 ' || exec socat TCP-LISTEN:4610,bind=127.0.0.1,fork,reuseaddr TCP:host.docker.internal:4610"]
+              user: agent
+              background: true
+              description: Relay localhost:4610 to the Schematicx factory on the host (host.docker.internal:4610)
