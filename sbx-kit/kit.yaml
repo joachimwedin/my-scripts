@@ -1,0 +1,55 @@
+schemaVersion: "3"
+kind: mixin
+displayName: my-scripts shell
+description: Shell setup from github.com/joachimwedin/my-scripts - bash-completion, fzf, vim, and the repo's .bashrc
+version: 0.1.0
+args:
+    ref:
+        default: main
+        pattern: '^[A-Za-z0-9._/-]+$'
+        description: Branch of my-scripts to clone
+capabilities:
+    - type: com.docker.sandbox/network-policy@1
+      config:
+        runtime:
+            allow:
+                - github.com:443
+    - type: com.docker.sandbox/lifecycle@1
+      config:
+        install:
+            - command: |
+                set -e
+                apt-get update -qq
+                apt-get install -y -qq bash-completion fzf
+                ln -sf /usr/bin/vim.basic /usr/local/bin/vim
+                ln -sf /usr/bin/vim.basic /usr/local/bin/vi
+              user: "0"
+              description: Install bash-completion and fzf, link vi and vim to the image's vim.basic
+            - command: |
+                set -e
+                dir="$HOME/my-scripts"
+                if [ -d "$dir/.git" ]; then
+                  git -C "$dir" pull --ff-only -q || true
+                else
+                  git clone -q --branch '${{ kit.args.ref }}' https://github.com/joachimwedin/my-scripts.git "$dir"
+                fi
+                grep -q '# my-scripts sbx-kit' "$HOME/.bashrc" || cat >> "$HOME/.bashrc" <<'EOF'
+
+                # my-scripts sbx-kit
+                [ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+                export SBX_PROMPT_TAG=1
+                [ -f "$HOME/my-scripts/.bashrc" ] && . "$HOME/my-scripts/.bashrc"
+                EOF
+                [ -f "$HOME/.inputrc" ] || cat > "$HOME/.inputrc" <<'EOF'
+                set completion-ignore-case on
+                set show-all-if-ambiguous on
+                set colored-stats on
+                set mark-symlinked-directories on
+                EOF
+              user: agent
+              description: Clone my-scripts and load its .bashrc from ~/.bashrc
+        startup:
+            - command: [sh, -c, "git -C \"$HOME/my-scripts\" pull --ff-only -q || true"]
+              user: agent
+              background: true
+              description: Pull my-scripts on each start
