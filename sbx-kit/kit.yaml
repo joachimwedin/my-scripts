@@ -13,7 +13,75 @@ capabilities:
       config:
         runtime:
             allow:
+                # GitHub: git, gh, raw files, release downloads
                 - github.com:443
+                - api.github.com:443
+                - raw.githubusercontent.com:443
+                - codeload.github.com:443
+                - objects.githubusercontent.com:443
+                - release-assets.githubusercontent.com:443
+                # GitHub Actions logs: each run uses one of these 40 storage hosts
+                - results-receiver.actions.githubusercontent.com:443
+                - productionresultssa0.blob.core.windows.net:443
+                - productionresultssa1.blob.core.windows.net:443
+                - productionresultssa2.blob.core.windows.net:443
+                - productionresultssa3.blob.core.windows.net:443
+                - productionresultssa4.blob.core.windows.net:443
+                - productionresultssa5.blob.core.windows.net:443
+                - productionresultssa6.blob.core.windows.net:443
+                - productionresultssa7.blob.core.windows.net:443
+                - productionresultssa8.blob.core.windows.net:443
+                - productionresultssa9.blob.core.windows.net:443
+                - productionresultssa10.blob.core.windows.net:443
+                - productionresultssa11.blob.core.windows.net:443
+                - productionresultssa12.blob.core.windows.net:443
+                - productionresultssa13.blob.core.windows.net:443
+                - productionresultssa14.blob.core.windows.net:443
+                - productionresultssa15.blob.core.windows.net:443
+                - productionresultssa16.blob.core.windows.net:443
+                - productionresultssa17.blob.core.windows.net:443
+                - productionresultssa18.blob.core.windows.net:443
+                - productionresultssa19.blob.core.windows.net:443
+                - productionresultssa20.blob.core.windows.net:443
+                - productionresultssa21.blob.core.windows.net:443
+                - productionresultssa22.blob.core.windows.net:443
+                - productionresultssa23.blob.core.windows.net:443
+                - productionresultssa24.blob.core.windows.net:443
+                - productionresultssa25.blob.core.windows.net:443
+                - productionresultssa26.blob.core.windows.net:443
+                - productionresultssa27.blob.core.windows.net:443
+                - productionresultssa28.blob.core.windows.net:443
+                - productionresultssa29.blob.core.windows.net:443
+                - productionresultssa30.blob.core.windows.net:443
+                - productionresultssa31.blob.core.windows.net:443
+                - productionresultssa32.blob.core.windows.net:443
+                - productionresultssa33.blob.core.windows.net:443
+                - productionresultssa34.blob.core.windows.net:443
+                - productionresultssa35.blob.core.windows.net:443
+                - productionresultssa36.blob.core.windows.net:443
+                - productionresultssa37.blob.core.windows.net:443
+                - productionresultssa38.blob.core.windows.net:443
+                - productionresultssa39.blob.core.windows.net:443
+                # Package registries: npm, Node, PyPI, Maven, Gradle, Go
+                - registry.npmjs.org:443
+                - nodejs.org:443
+                - pypi.org:443
+                - files.pythonhosted.org:443
+                - repo.maven.apache.org:443
+                - repo1.maven.org:443
+                - plugins.gradle.org:443
+                - plugins-artifacts.gradle.org:443
+                - services.gradle.org:443
+                - proxy.golang.org:443
+                - sum.golang.org:443
+                # Docker Hub image pulls
+                - auth.docker.io:443
+                - index.docker.io:443
+                - registry-1.docker.io:443
+                - production.cloudfront.docker.com:443
+                # Tools and docs
+                - herdr.dev:443
+                - docs.github.com:443
     - type: com.docker.sandbox/lifecycle@1
       config:
         install:
